@@ -131,9 +131,13 @@ The gateway can take seven roles towards the broker. They are independent; the p
 
 ### 3.7 R6: agents and MCP
 
-**Now.** pacod-ap's agents can use the broker's MCP server (`/mcp`, tools `discover_resources` and `describe_resource`) directly to find tools and models at run time. They then call models through gw as today, with a `@template` or a model id.
+**Directly.** An agent can use the broker's MCP server (`/mcp`, tools `discover_resources` and `describe_resource`) with a pacod-id token to find tools and models at run time. It then calls models through gw as today, with a `@template` or a model id.
 
-**Later.** gw's planned virtual MCP server (catalogue MCP-01, ING-13 asks for exactly these two tools) fronts the broker's tools instead of building its own discovery. One engine answers both, as BRK-09 asks: "the router uses the same engine".
+**Through gw (built).** gw's governed MCP server (`POST /mcp` on its data plane; catalogue MCP-01, ING-13; gw runbook §21.2) fronts the broker's two tools instead of building its own discovery. One engine answers both, as BRK-09 asks: "the router uses the same engine".
+- gw answers `initialize` itself and calls the broker statelessly (`tools/list`, `tools/call`) with its own token. The broker's `instructions` do not reach the client.
+- The broker's tools sit beside the tool servers an organisation registers in gw and approves, under their own names, without the `<server>__` prefix. A key sees them on `/mcp`, not on `/mcp/{bundle}`.
+- gw records each broker `tools/call` as a tool call (target `broker`), and a gw limit with `filter.tools: ["mcp:broker/*"]` counts them.
+- The broker needs no change for this. Its `/mcp` is already sessionless and JSON-only.
 
 ### 3.8 R7: the consoles
 
@@ -289,7 +293,7 @@ Role: R6.
 | **P0: validate demand** | Ask which organisations would offer, which would consume, and which templates are interchangeable. Assessment §4.10, point 1. | None |
 | **P1: no change in gw's core** | The bridge with R1 (offerings), R2a (prices by feed), R3a (sampled evidence); R6 directly; R7 as links. | broker: the price feed endpoint. gw: `crates/pacod-gw-broker`, service `gw-broker`, role `broker_bridge`, console `BROKER_URL`. |
 | **P2: small changes in gw's core** | R1b (the ticket field in `UsageEvent`, verification and client reports), R2b (the broker as a proposal source), `broker_resource_id` on `Model`, a first-token time in `UsageEvent`, R3b (the delegated witness) | gw core; broker: `reports.witness` |
-| **P3: if P1 and P2 show value** | R4 (pools by discovery), R5 (leased upstreams), R6 through gw's virtual MCP server | gw core and console |
+| **P3: if P1 and P2 show value** | R4 (pools by discovery), R5 (leased upstreams), R6 through gw's governed MCP server. All three are built; R6 came with gw's tools-and-agents work (§3.7). | gw core and console |
 
 **What P1 proves.** Whether organisations offer and use each other's models, and whether gateway evidence moves reputation usefully. Both are measurable before gw's core changes.
 
@@ -342,7 +346,7 @@ All three phases, on the branches `broker-integration` of pacod-gw and pacod-dem
 | R3b witness | the bridge reports offering calls on the consumers' own tickets as `reports.witness` | the bridge's token holds `broker.witness` |
 | R4 pools | `TemplateSpec.pool_from { query, mode: propose or follow, max, own_leases }`; a `broker_pool` object per template holds the resolved and the proposed members; members come after the template's own, capped at 16 | the template editor's "pacod-broker" fieldset |
 | R5 leased upstreams | with `own_leases`, the organisation's own leased `openai-chat` resources become providers `leased-<12 hex>` and models `leased-…/<upstream>`, granted to it; a lease that ends disables only that template's members | the egress policy still applies |
-| R6 MCP | the data plane's `POST /mcp` forwards `initialize`, `tools/list` and `tools/call` for `discover_resources` and `describe_resource` to the broker, with a gw key | `PGW_BROKER_*` |
+| R6 MCP | the data plane's `POST /mcp` (gw key) answers `initialize` itself and forwards `tools/list` and `tools/call` for `discover_resources` and `describe_resource` to the broker, statelessly. They are served next to the organisation's approved tool servers, recorded as tool calls (target `broker`) and counted by `tool_calls` limits with `filter.tools: ["mcp:broker/*"]` (gw runbook §21.2). | `PGW_BROKER_*` |
 | R7 consoles | the Broker page, the discovery queue's "Found by" column, the template editor | — |
 
 ### 11.3 Not verified where it was built
