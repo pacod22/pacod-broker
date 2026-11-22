@@ -2,15 +2,15 @@
 
 The broker runs on its own. This page lists what joining the rest of the family takes, in the other repositories. None of it is done yet: each section is a checklist for a change in that repository.
 
-## 1. pacod-demo: the full stack
+## 1. pacod-stack: the full stack
 
-pacod-demo loads every product from sibling directories named `pacod-<product>`, so this repository is checked out as `../pacod-broker`. pacod-benchmark was the last product to join, and `grep -rn bench` in pacod-demo shows each of the places below.
+pacod-stack loads every product from sibling directories named `pacod-<product>`, so this repository is checked out as `../pacod-broker`. pacod-benchmark was the last product to join, and `grep -rn bench` in pacod-stack shows each of the places below.
 
 | # | File | Change |
 |---|---|---|
 | 1 | `compose.yml` | Include `../pacod-broker/deploy/docker-compose.yml` and `overlays/broker.yml` with `env_file: [.state/env/stack.env, .state/env/broker.env]` |
-| 2 | `overlays/broker.yml` (new) | `ports: !reset []`; `RUST_LOG: ${DEMO_LOG_LEVEL}`, `BROKER_LOG_FORMAT: ${DEMO_LOG_FORMAT}`; `BROKER_AUTH: oidc`, `BROKER_ID_ISSUER`, `BROKER_ID_CLIENT_SECRET`; for the console `BROKER_UI_AUTH: oidc`, `BROKER_UI_CLIENT_SECRET`, `BROKER_UI_SESSION_SECRET`, `BROKER_CONSOLE_URL`. Template: `overlays/bench.yml`. |
-| 3 | `platform.yml` | **pacod-caddy:** `BROKER_SITE`, `BROKER_API_SITE`, `BROKER_CADDY_LOG_FORMAT`; mount `../pacod-broker/platform/caddy/broker.caddy:/etc/caddy/sites/broker.caddy:ro`; aliases `broker.${DEMO_DOMAIN}` and `broker-api.${DEMO_DOMAIN}`.<br>**pacod-prometheus:** mount `../pacod-broker/platform/prometheus/broker.yml:/etc/prometheus/scrape.d/broker.yml:ro` and `../pacod-broker/deploy/prometheus/rules:/etc/prometheus/rules/broker:ro`.<br>**pacod-grafana:** mount `../pacod-broker/deploy/grafana/dashboards:/etc/grafana/dashboards/broker:ro`.<br>No database: no `pacod-db-init` change. |
+| 2 | `overlays/broker.yml` (new) | `ports: !reset []`; `RUST_LOG: ${STACK_LOG_LEVEL}`, `BROKER_LOG_FORMAT: ${STACK_LOG_FORMAT}`; `BROKER_AUTH: oidc`, `BROKER_ID_ISSUER`, `BROKER_ID_CLIENT_SECRET`; for the console `BROKER_UI_AUTH: oidc`, `BROKER_UI_CLIENT_SECRET`, `BROKER_UI_SESSION_SECRET`, `BROKER_CONSOLE_URL`. Template: `overlays/bench.yml`. |
+| 3 | `platform.yml` | **pacod-caddy:** `BROKER_SITE`, `BROKER_API_SITE`, `BROKER_CADDY_LOG_FORMAT`; mount `../pacod-broker/platform/caddy/broker.caddy:/etc/caddy/sites/broker.caddy:ro`; aliases `broker.${STACK_DOMAIN}` and `broker-api.${STACK_DOMAIN}`.<br>**pacod-prometheus:** mount `../pacod-broker/platform/prometheus/broker.yml:/etc/prometheus/scrape.d/broker.yml:ro` and `../pacod-broker/deploy/prometheus/rules:/etc/prometheus/rules/broker:ro`.<br>**pacod-grafana:** mount `../pacod-broker/deploy/grafana/dashboards:/etc/grafana/dashboards/broker:ro`.<br>No database: no `pacod-db-init` change. |
 | 4 | `config/prometheus.yml` | Add `/etc/prometheus/rules/broker/*.yml` to `rule_files` |
 | 5 | `config/grafana/dashboards.yml` | A provider `pacod-broker` (folder and uid), path `/etc/grafana/dashboards/broker` |
 | 6 | `config/pacod-id.toml` | A `service` client `pacod-broker-service` (`product = "broker"`, `audience = "pacod-broker"`, `secret_env = "BROKER_ID_SERVICE_SECRET"`); a `confidential` client `pacod-broker-ui` (`redirect_uris = ["${BROKER_ORIGIN}/auth/callback"]`, `post_logout_redirect_uris`, `initiate_login_uri`, `audience = "pacod-broker"`); `broker.admin` in `accounts_managed_by` |
@@ -20,7 +20,7 @@ pacod-demo loads every product from sibling directories named `pacod-<product>`,
 | 10 | `scripts/verify.sh` / `verify.py` | Expect `pacod-broker` and `broker-console`; reach `pacod-broker-admin:8061` on `pacod-admin-net` only; the console's `/auth/login` and `/auth/callback` |
 | 11 | `Makefile` | The `urls` echo and the `hosts` subdomain loop |
 | 12 | `home/index.html`, `home/llms.txt`, `scripts/shots.py` | A product card `#pacod-broker` (badge BR) with links to the console and the API |
-| 13 | `demo.env.example`, `README.md`, `docs/NETWORK.md`, `docs/LOGGING.md` | The reserved subdomains, the address table, the network and log tables |
+| 13 | `stack.env.example`, `README.md`, `docs/NETWORK.md`, `docs/LOGGING.md` | The reserved subdomains, the address table, the network and log tables |
 
 ## 2. pacod-gw: the gateway as provider, source and witness
 
@@ -50,7 +50,7 @@ pacod-ap is one installation without organisations, so it announces as one provi
 |---|---|
 | Agents offered | An agent's published version carries `meta.broker` (`platform` or `public`, and a summary), set in the agent editor. ap-admin-api announces each offered production agent as kind `agent`, interface `openai-chat` at `BROKER_AGENT_URL/v1`, and the agent's slug as `model.upstream_id`. Callers without an assignment may call an offered agent and nothing else. |
 | Its MCP server | `POST /mcp` on ap-api (MCP streamable HTTP, JSON answers): `list_agents`, `list_facts` and `get_fact`, for offered agents only. It is announced as kind `mcp_server`, protocol `mcp-streamable-http`, at `BROKER_MCP_URL`. |
-| The edge | `platform/caddy/ap-agents.caddy`: the site `AP_AGENT_API_SITE` routes `/v1/*` and `/mcp` to ap-api, which authenticates every call (pacod-id tokens, `pidt_` service tokens). pacod-demo serves it at `agents.<domain>`. |
+| The edge | `platform/caddy/ap-agents.caddy`: the site `AP_AGENT_API_SITE` routes `/v1/*` and `/mcp` to ap-api, which authenticates every call (pacod-id tokens, `pidt_` service tokens). pacod-stack serves it at `agents.<domain>`. |
 | A search tool | `broker_search` runs `POST /v1/discover` during a turn and puts the hits into the context as data, never instructions. It is opt-in: only an agent whose tool list names it gets it. Without a broker it answers "unavailable" and the turn goes on. |
 | The console | The Broker page (`/broker`) shows the status, what pacod-ap announces, and a search. The model pickers show a model's reputation where the gateway names its `broker_resource_id`. |
 | The connection | `BROKER_URL`, `BROKER_TOKEN`, `BROKER_AGENT_URL`, `BROKER_MCP_URL` and the timings are the deployment's; a superuser may set each on the console's Broker page instead, with a connection test. A token goes only to the address it was given for: another broker address needs that broker's token (or none, in open mode). |
@@ -71,7 +71,7 @@ pacod-cms has organisations, so each one announces as itself, as pacod-gw's do: 
 
 `broker.provisioner` (at the platform, permission `members.manage`, granted by `broker.manage`) lets one account give `broker.provider` at any organisation. pacod-id lets whoever holds the acting product's grant permission at a scope manage the service accounts there. Together, these let a product with organisations, such as pacod-cms, make one provider account per organisation without holding broker administration. It gives nothing else.
 
-## 7. pacod-demo's credentials
+## 7. pacod-stack's credentials
 
 The full stack's bootstrap (`scripts/bootstrap.py`) makes every token above:
 

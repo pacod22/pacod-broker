@@ -1,6 +1,6 @@
 # pacod-broker's sites behind the shared edge (pacod-caddy): the broker's public API and the
 # console. Site blocks only, no global options: imported by a Caddyfile that holds them
-# (pacod-demo's for the full stack) with `import /etc/caddy/sites/*.caddy`. Snippet names carry
+# (pacod-stack's for the full stack) with `import /etc/caddy/sites/*.caddy`. Snippet names carry
 # the prefix broker_.
 #
 #   BROKER_API_SITE           the public API's address (discovery, announcements, MCP)
@@ -16,7 +16,7 @@
 		format filter {
 			wrap {$BROKER_CADDY_LOG_FORMAT:console}
 			fields {
-				# What must never be logged (pacod-demo/docs/LOGGING.md): sign-in codes and
+				# What must never be logged (pacod-stack/docs/LOGGING.md): sign-in codes and
 				# state, one-time tokens, hints, next, keys; the Referer and the redirect target
 				# that carry the same.
 				request>uri query {

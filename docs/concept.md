@@ -216,7 +216,7 @@ The same engine answers `GET /v1/resources` (common filters as parameters) and t
 
 - **Metrics.** `/metrics` on `BROKER_METRICS_LISTEN` (job `pacod-broker`, [platform/prometheus/broker.yml](../platform/prometheus/broker.yml)). No label holds an id.
 - **Dashboard and alerts.** [deploy/grafana/dashboards/broker-overview.json](../deploy/grafana/dashboards/broker-overview.json) and [deploy/prometheus/rules/broker.rules.yml](../deploy/prometheus/rules/broker.rules.yml).
-- **Logs.** In the pacod format (pacod-demo/docs/LOGGING.md), through the logging crate copied from pacod-gw. Requests are logged as `<METHOD> <path> <status>`, with health checks at debug.
+- **Logs.** In the pacod format (pacod-stack/docs/LOGGING.md), through the logging crate copied from pacod-gw. Requests are logged as `<METHOD> <path> <status>`, with health checks at debug.
 
 ## 8. The catalogue's broker features, placed
 

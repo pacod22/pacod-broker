@@ -2,7 +2,7 @@
 
 pacod-gw is the gateway every LLM call of the platform goes through. pacod-broker is the catalogue of what can be called, at what price, when, and how well it serves. This page is the concept for using the two together: the roles the gateway can take towards the broker, how each would work, scenarios that combine them, and a phased recommendation.
 
-**Status.** Built, all three phases: pacod-gw's branch `broker-integration` and pacod-demo's branch of the same name, with this repository's price feed and delegated witness. Section 11 says what was built and where it differs from the concept; the sections before it are the concept as written. Names from pacod-gw refer to its code at the time of writing (`crates/pacod-gw-core`, `crates/pacod-gw-events`, `crates/pacod-gw-analytics`, `ui/`).
+**Status.** Built, all three phases: pacod-gw's branch `broker-integration` and pacod-stack's branch of the same name, with this repository's price feed and delegated witness. Section 11 says what was built and where it differs from the concept; the sections before it are the concept as written. Names from pacod-gw refer to its code at the time of writing (`crates/pacod-gw-core`, `crates/pacod-gw-events`, `crates/pacod-gw-analytics`, `ui/`).
 
 **Origin.** pacod-gw's feature catalogue §12 (BRK-01 to BRK-13) asks for a capability broker. Its design assessment §4.10 calls the broker "elegant, value unproven", because "apps pin models". The concept therefore starts where the value is clear and the risk is low, and grows only as demand shows.
 
@@ -303,7 +303,7 @@ Role: R6.
 |---|---|---|
 | **pacod-broker** | A price feed in gw's `pacod` format (a read endpoint: `make openapi`, the three clients, a scenario). A scenario with a gateway as provider and witness. | `reports.witness` and its scenario |
 | **pacod-gw** | `crates/pacod-gw-broker` (vendored `pacod-broker-client`), the `gw-broker` compose service, the `broker_bridge` role (`make authz`), console `BROKER_URL` | The proposal source, `broker_resource_id`, `UsageEvent` fields; then pools by discovery and leased upstreams |
-| **pacod-demo** | Service `gw-broker` on `pacod-net` and `pacod-admin-net`; service accounts for the bridge and the core, and one per organisation, made by the bootstrap; secrets in `init-secrets.sh` | — |
+| **pacod-stack** | Service `gw-broker` on `pacod-net` and `pacod-admin-net`; service accounts for the bridge and the core, and one per organisation, made by the bootstrap; secrets in `init-secrets.sh` | — |
 | **pacod-id** | None | — |
 
 ## 10. Open questions
@@ -316,7 +316,7 @@ Role: R6.
 
 ## 11. What was built
 
-All three phases, on the branches `broker-integration` of pacod-gw and pacod-demo. Phase 0 is the bridge's metrics (`gwb_*`, scraped as job `pacod-gw-broker`): offerings, announcements, reports sent and counted, tickets seen.
+All three phases, on the branches `broker-integration` of pacod-gw and pacod-stack. Phase 0 is the bridge's metrics (`gwb_*`, scraped as job `pacod-gw-broker`): offerings, announcements, reports sent and counted, tickets seen.
 
 ### 11.1 Where the build differs from the concept
 
