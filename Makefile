@@ -92,7 +92,7 @@ run-catalog: ## The same, with the example catalogue
 console: ## The console in development mode, docked to `make run` (http://127.0.0.1:5173)
 	cd ui && BROKER_CONSOLE_BROKERS=default=http://127.0.0.1:18061 npm run dev
 
-network: ## The shared networks (pacod-demo/docs/NETWORK.md); pacod-admin-net is internal
+network: ## The shared networks (pacod-stack/docs/NETWORK.md); pacod-admin-net is internal
 	@docker network inspect pacod-net >/dev/null 2>&1 || docker network create pacod-net >/dev/null
 	@docker network inspect pacod-admin-net >/dev/null 2>&1 || docker network create --internal pacod-admin-net >/dev/null
 	@test "$$(docker network inspect -f '{{.Internal}}' pacod-admin-net)" = true || { echo "pacod-admin-net must be internal"; exit 1; }

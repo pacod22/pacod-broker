@@ -7,9 +7,9 @@
 | The binary | `pacod-broker` | Open mode on `:8060`, nothing kept. `pacod-broker check` validates the settings and the catalogue file without starting. |
 | One container | `docker run -p 8060:8060 -v broker-state:/var/lib/pacod-broker -e BROKER_STATE_DIR=/var/lib/pacod-broker pacod-broker:0.1.0` | The image is static and distroless, and runs as user 65532. |
 | The broker's own stack | `make up` | The broker, the console, Caddy, Prometheus and Grafana ([deploy/docker-compose.standalone.yml](../deploy/docker-compose.standalone.yml)). |
-| The full pacod stack | pacod-demo | See [integration.md](integration.md). |
+| The full pacod stack | pacod-stack | See [integration.md](integration.md). |
 
-**Images.** The app file builds each image from the checkout when it is missing, so a stack that includes only `deploy/docker-compose.yml` (pacod-demo) needs no registry; `--build` rebuilds them. `make images` builds both ahead of time. The Rust image builds with cargo-chef on Rust 1.99 and needs network access to crates.io and the Debian mirror.
+**Images.** The app file builds each image from the checkout when it is missing, so a stack that includes only `deploy/docker-compose.yml` (pacod-stack) needs no registry; `--build` rebuilds them. `make images` builds both ahead of time. The Rust image builds with cargo-chef on Rust 1.99 and needs network access to crates.io and the Debian mirror.
 
 ## 2. Configuration
 
@@ -33,7 +33,7 @@ The console's settings are listed in [ui/src/env.ts](../ui/src/env.ts) and [ui/.
 
 ## 3. With pacod-id
 
-1. **Register two clients in pacod-id's configuration** (pacod-demo's `config/pacod-id.toml` in the full stack):
+1. **Register two clients in pacod-id's configuration** (pacod-stack's `config/pacod-id.toml` in the full stack):
    - a `service` client `pacod-broker-service` with `product = "broker"`, `audience = "pacod-broker"` and a secret of at least 32 characters;
    - a `confidential` client `pacod-broker-ui` with `redirect_uris = ["<console>/auth/callback"]` and the same audience.
 2. **Set the broker's variables:**
@@ -85,7 +85,7 @@ Leased entries are never written: after a restart, providers announce again on t
 |---|---|
 | Metrics | Port 9160, job `pacod-broker` ([platform/prometheus/broker.yml](../platform/prometheus/broker.yml)) |
 | Dashboard | Grafana, folder `pacod-broker` ([deploy/grafana/dashboards/broker-overview.json](../deploy/grafana/dashboards/broker-overview.json)). The console's Metrics page shows the same figures from `PROMETHEUS_URL`. |
-| Logs | stdout, one event per line, JSON by default (pacod-demo/docs/LOGGING.md). `make logs` |
+| Logs | stdout, one event per line, JSON by default (pacod-stack/docs/LOGGING.md). `make logs` |
 | Health | `/healthz` (alive), `/readyz` (ready: fails while draining, and in oidc mode until pacod-id's feed is current) |
 
 ## 7. Alerts

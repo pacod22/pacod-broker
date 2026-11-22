@@ -10,7 +10,7 @@ A discovery broker for AI and compute resources, with prices and availability ov
 | `crates/pacod-broker-index` | `Index::build` and `Index::discover`. Pure; `benches/discover.rs`. |
 | `crates/pacod-broker-reputation` | `Engine::record`, `Engine::compute`; the evidence log and snapshots. |
 | `crates/pacod-broker` | The binary: `config.rs`, `registry.rs`, `api/` (public, admin, MCP, views), `auth.rs`, `identity.rs` (pacod-id), `tickets.rs`, `state.rs`, `openapi.rs`, `server.rs`. |
-| `crates/pacod-broker-logging` | Copied from pacod-gw-logging; keep the format of pacod-demo/docs/LOGGING.md. |
+| `crates/pacod-broker-logging` | Copied from pacod-gw-logging; keep the format of pacod-stack/docs/LOGGING.md. |
 | `crates/pacod-broker-client`, `clients/python`, `clients/typescript` | The clients (docs/clients.md): same design in three languages; keep them in step. The TypeScript types come from docs/openapi.json. |
 | `crates/pacod-broker-suite`, `tests/scenarios`, `tests/load` | The scenario and load suite (docs/testing.md): the real binary, the Rust client, a mock pacod-id |
 | `ui/` | The console, SvelteKit 3, after pacod-gw's console. |
@@ -38,7 +38,7 @@ make suite-load    # the load runs (SCALE=0.2 for a quick check)
 - **Reputation counts only evidence with a ticket**, or what the broker observes itself.
 - **Configuration.** A new variable goes into `config.rs` (`PLAIN`) and `deploy/.env.example`; a test checks that the two agree.
 - **API changes** need `make openapi` (docs/openapi.json, the console's and the TypeScript client's types), and the three clients changed alike; `make clients-test` runs them against a real broker. **Role changes** in `authz/broker.yaml` need `make authz`.
-- **Networks and names** follow pacod-demo/docs/NETWORK.md: `pacod-broker` (shared name), `broker-*` for its other services; the admin listener binds the alias `pacod-broker-admin` on `pacod-admin-net`.
+- **Networks and names** follow pacod-stack/docs/NETWORK.md: `pacod-broker` (shared name), `broker-*` for its other services; the admin listener binds the alias `pacod-broker-admin` on `pacod-admin-net`.
 - **A new feature gets a scenario** in `tests/scenarios` (docs/testing.md), or a step in one that fits; a fix for a behaviour the suite missed gets one too.
 - **Never log** tokens, tickets, request bodies or descriptions.
 - **Code style.** `rustfmt.toml` (120 columns). Comments say why, in full sentences. `cargo fmt` only on this workspace's crates (`make fmt`), never on `vendor/`.

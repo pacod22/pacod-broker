@@ -341,7 +341,7 @@ pub fn read(vars: &Vars) -> Result<Config, Errors> {
             r.errors.push("BROKER_ID_ISSUER: needed with BROKER_AUTH=oidc".into());
         }
         // pacod-id's internal listener has this one alias on pacod-admin-net in every pacod stack
-        // (pacod-demo/docs/NETWORK.md), so a stack on one machine needs no setting for it.
+        // (pacod-stack/docs/NETWORK.md), so a stack on one machine needs no setting for it.
         let internal_url = r.string("BROKER_ID_INTERNAL_URL", DEFAULT_ID_INTERNAL_URL);
         let client_secret = r.secret("BROKER_ID_CLIENT_SECRET").unwrap_or_else(|| {
             r.errors.push("BROKER_ID_CLIENT_SECRET: needed with BROKER_AUTH=oidc".into());

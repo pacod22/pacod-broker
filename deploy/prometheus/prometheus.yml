@@ -1,4 +1,4 @@
-# The broker's own Prometheus (docker-compose.standalone.yml). In the full stack pacod-demo's
+# The broker's own Prometheus (docker-compose.standalone.yml). In the full stack pacod-stack's
 # Prometheus loads platform/prometheus/broker.yml and the rules the same way.
 global:
   scrape_interval: 15s

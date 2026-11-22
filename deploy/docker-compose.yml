@@ -6,9 +6,9 @@
 #
 # The broker needs nothing else: no database, no other service. The console is optional; the
 # shared components (pacod-caddy, pacod-id, pacod-prometheus, pacod-grafana) come from
-# docker-compose.standalone.yml in the broker's own stack, or from the full stack (pacod-demo),
+# docker-compose.standalone.yml in the broker's own stack, or from the full stack (pacod-stack),
 # which loads this file and provides them once (docs/integration.md). The naming convention is
-# pacod-demo/docs/NETWORK.md.
+# pacod-stack/docs/NETWORK.md.
 #
 #   make network
 #   docker compose -f deploy/docker-compose.yml up -d --wait
@@ -28,7 +28,7 @@
 
 name: pacod-broker
 
-# Every service rotates its log (pacod-demo/docs/LOGGING.md) and names itself with SERVICE_NAME.
+# Every service rotates its log (pacod-stack/docs/LOGGING.md) and names itself with SERVICE_NAME.
 x-logging: &logging
   driver: json-file
   options:
@@ -46,7 +46,7 @@ services:
     <<: *locked-down
     image: ${BROKER_REGISTRY:-}pacod-broker:${BROKER_VERSION:-0.1.0}
     # Built from this checkout when the image is missing, so a stack that includes only this file
-    # (pacod-demo) starts without `make images` or a registry.
+    # (pacod-stack) starts without `make images` or a registry.
     build:
       context: ..
       dockerfile: deploy/docker/rust.Dockerfile

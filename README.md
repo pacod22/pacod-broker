@@ -55,7 +55,7 @@ make console
 
 The console comes up on <http://127.0.0.1:5173>. `make smoke` runs the end-to-end check.
 
-With Docker, `make dev-up` builds and starts the broker and the console from the working tree, and `make up` adds the edge and monitoring of [docker-compose.standalone.yml](deploy/docker-compose.standalone.yml). In the full pacod stack the broker joins [pacod-demo](https://github.com/pacod22/pacod-demo) like the other products ([docs/integration.md](docs/integration.md)).
+With Docker, `make dev-up` builds and starts the broker and the console from the working tree, and `make up` adds the edge and monitoring of [docker-compose.standalone.yml](deploy/docker-compose.standalone.yml). In the full pacod stack the broker joins [pacod-stack](https://github.com/pacod22/pacod-stack) like the other products ([docs/integration.md](docs/integration.md)).
 
 ## Documentation
 
@@ -68,7 +68,7 @@ With Docker, `make dev-up` builds and starts the broker and the console from the
 | [docs/api.md](docs/api.md) | The public API, the admin API and MCP, with examples; [docs/openapi.json](docs/openapi.json) is generated from the code |
 | [docs/runbook.md](docs/runbook.md) | Configuration, deployment, monitoring, alerts, backups |
 | [docs/pacod-gw.md](docs/pacod-gw.md) | Concept: using the broker within pacod-gw, with roles, scenarios and phases |
-| [docs/integration.md](docs/integration.md) | Joining the full stack, and the follow-ups in pacod-gw, pacod-id and pacod-demo |
+| [docs/integration.md](docs/integration.md) | Joining the full stack, and the follow-ups in pacod-gw, pacod-id and pacod-stack |
 
 ## Layout
 
