@@ -7,7 +7,6 @@
 
 use std::fmt::{self, Write as _};
 
-use chrono::{SecondsFormat, Utc};
 use serde_json::{Number, Value};
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level, Subscriber};
@@ -66,7 +65,7 @@ where
         }
         let message = fields.message.take().filter(|m| !m.is_empty()).unwrap_or_else(|| meta.name().to_owned());
         let line = Line {
-            timestamp: &Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true),
+            timestamp: &jiff::Timestamp::now().strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
             level: meta.level(),
             service: &self.service,
             logger: meta.target(),
@@ -358,7 +357,9 @@ mod tests {
         let b = ts.as_bytes();
         assert_eq!((b[4], b[7], b[10], b[13], b[16], b[19], b[23]), (b'-', b'-', b'T', b':', b':', b'.', b'Z'), "{ts}");
         assert!(ts[20..23].bytes().all(|c| c.is_ascii_digit()), "{ts}");
-        assert!(chrono::DateTime::parse_from_rfc3339(&ts).is_ok(), "{ts}");
+        assert!(ts.parse::<jiff::Timestamp>().is_ok(), "{ts}");
+        // Milliseconds and Z, as the shared pacod log format has it: 2026-12-02T11:15:23.120Z.
+        assert!(ts.len() == 24 && ts.ends_with('Z') && ts.as_bytes()[19] == b'.', "{ts}");
     }
 
     #[test]
