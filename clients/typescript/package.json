@@ -26,6 +26,8 @@
 		"build": "tsc -p tsconfig.json",
 		"types": "openapi-typescript ../../docs/openapi.json --default-non-nullable false -o src/schema.d.ts && prettier --write src/schema.d.ts",
 		"check": "tsc -p tsconfig.json --noEmit",
+		"lint": "prettier --check .",
+		"format": "prettier --write .",
 		"test": "vitest run",
 		"prepare": "tsc -p tsconfig.json"
 	},

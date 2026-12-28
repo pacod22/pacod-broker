@@ -16,9 +16,11 @@ help: ## This list
 .PHONY: verify fmt fmt-check clippy test openapi openapi-check authz authz-check ui-check deny bench
 verify: fmt-check clippy test openapi-check authz-check ui-check clients-test ## Every check before a commit
 
-fmt: ## Format the Rust and console code (never the vendored crates)
+fmt: ## Format the Rust, console and client code (never the vendored crates)
 	cargo fmt $(CRATES)
 	cd ui && npx prettier --write src
+	cd clients/python && .venv/bin/ruff format .
+	cd clients/typescript && npm run format
 
 fmt-check:
 	cargo fmt $(CRATES) --check
@@ -73,12 +75,16 @@ suite-one: ## The scenarios or load runs whose name contains S (make suite-one S
 	$(SUITE) --all --only $(S) --scale $(SCALE)
 
 # --- Clients (docs/clients.md) ---------------------------------------------------------------
-.PHONY: clients clients-test
+.PHONY: clients clients-lint clients-test
 clients: ## Install the Python client in clients/python/.venv and build the TypeScript one
 	cd clients/python && uv sync -q --locked
 	cd clients/typescript && npm ci --no-audit --no-fund && npm run build
 
-clients-test: ## The three clients against a real broker (the Rust one runs in `make test`)
+clients-lint: ## Python and TypeScript clients: format and lints
+	cd clients/python && .venv/bin/ruff check . && .venv/bin/ruff format --check .
+	cd clients/typescript && npm run lint
+
+clients-test: clients-lint ## The three clients against a real broker (the Rust one runs in `make test`)
 	cargo build -p pacod-broker
 	cd clients/python && .venv/bin/pytest -q
 	cd clients/typescript && npm run check && npm test

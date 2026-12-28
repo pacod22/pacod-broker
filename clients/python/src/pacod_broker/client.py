@@ -6,13 +6,19 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import asdict, dataclass, field
-from typing import Any, AsyncIterator, Iterator, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import quote
 
 import httpx
 
 from .sse import Parser, to_event
+
+if TYPE_CHECKING:
+    # typing.Self needs Python 3.11, and this package admits 3.10. Type checkers bring
+    # typing_extensions themselves, so it is no dependency.
+    from typing_extensions import Self
 
 __all__ = [
     "AsyncBrokerClient",
@@ -24,7 +30,9 @@ __all__ = [
 ]
 
 Outcome = Literal["ok", "client_error", "server_error", "timeout", "rate_limited", "refused"]
-ClientReportKind = Literal["abuse", "policy_violation", "non_payment", "no_show", "late_cancel", "good_standing"]
+ClientReportKind = Literal[
+    "abuse", "policy_violation", "non_payment", "no_show", "late_cancel", "good_standing"
+]
 
 _VERSION = "0.1.0"
 
@@ -144,7 +152,7 @@ class BrokerClient:
     def close(self) -> None:
         self._http.close()
 
-    def __enter__(self) -> "BrokerClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -160,7 +168,9 @@ class BrokerClient:
         """Runs a discovery query (docs/api.md §3.1). Keyword arguments are added to `query`."""
         return _read(self._http.post("/v1/discover", json={**(query or {}), **filters}))
 
-    def discover_all(self, query: dict[str, Any] | None = None, *, max_results: int = 1000) -> list[dict[str, Any]]:
+    def discover_all(
+        self, query: dict[str, Any] | None = None, *, max_results: int = 1000
+    ) -> list[dict[str, Any]]:
         """Every page of a query, following the cursor."""
         q = dict(query or {})
         hits: list[dict[str, Any]] = []
@@ -173,7 +183,9 @@ class BrokerClient:
 
     def resources(self, **params: Any) -> dict[str, Any]:
         """`GET /v1/resources`: kind, q, tag, protocol, capability, region, currency, sort, …"""
-        return _read(self._http.get("/v1/resources", params={k: v for k, v in params.items() if v is not None}))
+        return _read(
+            self._http.get("/v1/resources", params={k: v for k, v in params.items() if v is not None})
+        )
 
     def resource(self, resource_id: str) -> dict[str, Any]:
         return _read(self._http.get(f"/v1/resources/{quote(resource_id, safe='')}"))
@@ -208,7 +220,11 @@ class BrokerClient:
 
     def rate(self, ticket: str, rating: int, comment: str | None = None) -> dict[str, Any]:
         _check_rating(rating)
-        return _read(self._http.post("/v1/reports/feedback", json={"ticket": ticket, "rating": rating, "comment": comment}))
+        return _read(
+            self._http.post(
+                "/v1/reports/feedback", json={"ticket": ticket, "rating": rating, "comment": comment}
+            )
+        )
 
     def me(self) -> dict[str, Any]:
         return _read(self._http.get("/v1/reputation/me"))
@@ -219,7 +235,9 @@ class BrokerClient:
         """Announces once; `Provider` keeps the lease alive."""
         return _read(self._http.put("/v1/announce", json=announcement))
 
-    def heartbeat(self, lease_id: str, state: dict[str, Any] | None = None, provider_name: str | None = None) -> None:
+    def heartbeat(
+        self, lease_id: str, state: dict[str, Any] | None = None, provider_name: str | None = None
+    ) -> None:
         _read(self._http.post(_lease_path(lease_id, provider_name, "/heartbeat"), json=state or {}))
 
     def deregister(self, lease_id: str, provider_name: str | None = None) -> None:
@@ -228,8 +246,12 @@ class BrokerClient:
     def verify_ticket(self, ticket: str) -> dict[str, Any]:
         return _read(self._http.post("/v1/tickets/verify", json={"ticket": ticket}))
 
-    def report_client(self, ticket: str, kind: ClientReportKind, details: str | None = None) -> dict[str, Any]:
-        return _read(self._http.post("/v1/reports/client", json={"ticket": ticket, "kind": kind, "details": details}))
+    def report_client(
+        self, ticket: str, kind: ClientReportKind, details: str | None = None
+    ) -> dict[str, Any]:
+        return _read(
+            self._http.post("/v1/reports/client", json={"ticket": ticket, "kind": kind, "details": details})
+        )
 
     def schema(self) -> dict[str, Any]:
         return _read(self._http.get("/v1/schema"))
@@ -261,7 +283,7 @@ class AsyncBrokerClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> "AsyncBrokerClient":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *exc: object) -> None:
@@ -275,7 +297,9 @@ class AsyncBrokerClient:
         return _read(await self._http.post("/v1/discover", json={**(query or {}), **filters}))
 
     async def resources(self, **params: Any) -> dict[str, Any]:
-        return _read(await self._http.get("/v1/resources", params={k: v for k, v in params.items() if v is not None}))
+        return _read(
+            await self._http.get("/v1/resources", params={k: v for k, v in params.items() if v is not None})
+        )
 
     async def resource(self, resource_id: str) -> dict[str, Any]:
         return _read(await self._http.get(f"/v1/resources/{quote(resource_id, safe='')}"))
@@ -306,7 +330,9 @@ class AsyncBrokerClient:
     async def rate(self, ticket: str, rating: int, comment: str | None = None) -> dict[str, Any]:
         _check_rating(rating)
         return _read(
-            await self._http.post("/v1/reports/feedback", json={"ticket": ticket, "rating": rating, "comment": comment})
+            await self._http.post(
+                "/v1/reports/feedback", json={"ticket": ticket, "rating": rating, "comment": comment}
+            )
         )
 
     async def me(self) -> dict[str, Any]:
@@ -326,9 +352,13 @@ class AsyncBrokerClient:
     async def verify_ticket(self, ticket: str) -> dict[str, Any]:
         return _read(await self._http.post("/v1/tickets/verify", json={"ticket": ticket}))
 
-    async def report_client(self, ticket: str, kind: ClientReportKind, details: str | None = None) -> dict[str, Any]:
+    async def report_client(
+        self, ticket: str, kind: ClientReportKind, details: str | None = None
+    ) -> dict[str, Any]:
         return _read(
-            await self._http.post("/v1/reports/client", json={"ticket": ticket, "kind": kind, "details": details})
+            await self._http.post(
+                "/v1/reports/client", json={"ticket": ticket, "kind": kind, "details": details}
+            )
         )
 
     async def ready(self) -> bool:

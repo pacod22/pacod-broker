@@ -67,11 +67,23 @@ def _query(a: argparse.Namespace) -> dict[str, Any]:
     if a.query:
         with open(a.query, encoding="utf-8") as f:
             q = json.load(f)
-    for key, value in (("kind", a.kind), ("q", a.q), ("currency", a.currency), ("at", a.at),
-                       ("sort", a.sort), ("limit", a.limit), ("min_reputation", a.min_reputation)):
+    for key, value in (
+        ("kind", a.kind),
+        ("q", a.q),
+        ("currency", a.currency),
+        ("at", a.at),
+        ("sort", a.sort),
+        ("limit", a.limit),
+        ("min_reputation", a.min_reputation),
+    ):
         if value is not None:
             q[key] = value
-    for key, values in (("tags", a.tag), ("capabilities", a.capability), ("protocols", a.protocol), ("regions", a.region)):
+    for key, values in (
+        ("tags", a.tag),
+        ("capabilities", a.capability),
+        ("protocols", a.protocol),
+        ("regions", a.region),
+    ):
         if values:
             q[key] = q.get(key, []) + values
     for m in a.max_price or []:
@@ -91,7 +103,9 @@ def _query(a: argparse.Namespace) -> dict[str, Any]:
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pacod-broker", description="pacod-broker from the command line")
     p.add_argument("--url", default=os.environ.get("BROKER_URL", "http://127.0.0.1:8060"))
-    p.add_argument("--token", default=os.environ.get("BROKER_TOKEN"), help="a pacod-id token (pidt_… for services)")
+    p.add_argument(
+        "--token", default=os.environ.get("BROKER_TOKEN"), help="a pacod-id token (pidt_… for services)"
+    )
     p.add_argument("--client", default=os.environ.get("BROKER_CLIENT"), help="open mode: this client's name")
     p.add_argument("--json", action="store_true", help="print the broker's JSON instead of a table")
     sub = p.add_subparsers(dest="command", required=True)
@@ -121,8 +135,11 @@ def _parser() -> argparse.ArgumentParser:
 
     u = sub.add_parser("report-usage", help="report how a call went")
     u.add_argument("--ticket", required=True)
-    u.add_argument("--outcome", required=True,
-                   choices=["ok", "client_error", "server_error", "timeout", "rate_limited", "refused"])
+    u.add_argument(
+        "--outcome",
+        required=True,
+        choices=["ok", "client_error", "server_error", "timeout", "rate_limited", "refused"],
+    )
     u.add_argument("--ttft-ms", type=float)
     u.add_argument("--ms-per-token", type=float)
     u.add_argument("--price-charged", type=float)
@@ -135,8 +152,11 @@ def _parser() -> argparse.ArgumentParser:
 
     c = sub.add_parser("report-client", help="providers: report about a client")
     c.add_argument("--ticket", required=True)
-    c.add_argument("--kind", required=True,
-                   choices=["abuse", "policy_violation", "non_payment", "no_show", "late_cancel", "good_standing"])
+    c.add_argument(
+        "--kind",
+        required=True,
+        choices=["abuse", "policy_violation", "non_payment", "no_show", "late_cancel", "good_standing"],
+    )
     c.add_argument("--details")
 
     sub.add_parser("verify-ticket", help="providers: who presented a ticket").add_argument("ticket")
@@ -168,12 +188,18 @@ def main(argv: list[str] | None = None) -> int:
 
             def on_event(kind: str, value: Any) -> None:
                 if kind == "announced":
-                    print(f"announced {len(value['resources'])} resources under {value['lease_id']}; "
-                          f"heartbeat every {value['heartbeat_every_s']} s (Ctrl-C ends the lease)", file=sys.stderr)
+                    print(
+                        f"announced {len(value['resources'])} resources under {value['lease_id']}; "
+                        f"heartbeat every {value['heartbeat_every_s']} s (Ctrl-C ends the lease)",
+                        file=sys.stderr,
+                    )
                     for w in value.get("warnings", []):
                         print(f"warning: {w}", file=sys.stderr)
                 elif kind == "reannounced":
-                    print(f"the broker had forgotten the lease; announced again under {value['lease_id']}", file=sys.stderr)
+                    print(
+                        f"the broker had forgotten the lease; announced again under {value['lease_id']}",
+                        file=sys.stderr,
+                    )
                 elif kind == "retrying":
                     print(f"retrying: {value}", file=sys.stderr)
                 elif kind == "pending":
@@ -189,7 +215,11 @@ def main(argv: list[str] | None = None) -> int:
             provider.stop()
             print("lease ended", file=sys.stderr)
         elif a.command == "report-usage":
-            _print(broker.report_usage(UsageReport(a.ticket, a.outcome, a.ttft_ms, a.ms_per_token, a.price_charged, a.rate)))
+            _print(
+                broker.report_usage(
+                    UsageReport(a.ticket, a.outcome, a.ttft_ms, a.ms_per_token, a.price_charged, a.rate)
+                )
+            )
         elif a.command == "rate":
             _print(broker.rate(a.ticket, a.rating, a.comment))
         elif a.command == "report-client":

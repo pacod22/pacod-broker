@@ -36,8 +36,19 @@ def broker_url():
         "BROKER_LOG_FORMAT": "text",
         "RUST_LOG": "warn",
     }
-    env = {k: v for k, v in env.items() if not k.startswith("BROKER_") or k in {
-        "BROKER_LISTEN", "BROKER_METRICS_LISTEN", "BROKER_REBUILD_MS", "BROKER_LEASE_TTL_MIN", "BROKER_LOG_FORMAT"}}
+    env = {
+        k: v
+        for k, v in env.items()
+        if not k.startswith("BROKER_")
+        or k
+        in {
+            "BROKER_LISTEN",
+            "BROKER_METRICS_LISTEN",
+            "BROKER_REBUILD_MS",
+            "BROKER_LEASE_TTL_MIN",
+            "BROKER_LOG_FORMAT",
+        }
+    }
     proc = subprocess.Popen([str(binary)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     for _ in range(100):
@@ -59,19 +70,24 @@ ANNOUNCEMENT = {
     "provider": {
         "name": "python-client-test",
         "summary": "A provider in the Python client's test",
-        "inventory": {"visibility": "public", "software": [{"id": "o", "kind": "serving_engine", "name": "ollama", "version": "0.5.7"}]},
+        "inventory": {
+            "visibility": "public",
+            "software": [{"id": "o", "kind": "serving_engine", "name": "ollama", "version": "0.5.7"}],
+        },
     },
-    "resources": [{
-        "key": "qwen",
-        "kind": "model",
-        "name": "qwen-test",
-        "summary": "A model for the Python test",
-        "interfaces": [{"protocol": "openai-chat", "url": "http://python.test/v1"}],
-        "runs_on": {"software": ["o"]},
-        "capabilities": {"tools": True},
-        "pricing": {"free": True},
-        "access": {"visibility": "public"},
-    }],
+    "resources": [
+        {
+            "key": "qwen",
+            "kind": "model",
+            "name": "qwen-test",
+            "summary": "A model for the Python test",
+            "interfaces": [{"protocol": "openai-chat", "url": "http://python.test/v1"}],
+            "runs_on": {"software": ["o"]},
+            "capabilities": {"tools": True},
+            "pricing": {"free": True},
+            "access": {"visibility": "public"},
+        }
+    ],
 }
 
 

@@ -208,7 +208,7 @@ GitHub Actions runs the Makefile's targets, so a red job can be repeated on a de
 | Rust (format, lints, licences) | `make fmt-check`, `make clippy`, and `cargo deny` without the advisories |
 | Rust (tests, every scenario) | `make test`. The scenarios' report is on the run's page. |
 | Console | `make ui-check`, `make authz-check` |
-| Clients and OpenAPI | `make clients`, `make clients-test`, `make openapi-check`. Python is the oldest version that the client admits. |
+| Clients and OpenAPI | `make clients`, `make clients-test` (with `make clients-lint`), `make openapi-check`. Python is the oldest version that the client admits. |
 | Deployment files, workflows, scripts | `make deploy-check` |
 | Images | `make dev-up`, `make images-check`, then `make smoke` with the console |
 
