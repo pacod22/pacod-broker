@@ -4,6 +4,8 @@ SHELL := /bin/bash
 CRATES := -p pacod-broker -p pacod-broker-client -p pacod-broker-index -p pacod-broker-logging -p pacod-broker-model -p pacod-broker-reputation -p pacod-broker-suite
 COMPOSE := docker compose -f deploy/docker-compose.yml
 VERSION ?= 0.1.0
+ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
+SHELLCHECK_IMAGE := koalaman/shellcheck:v0.11.0
 DEV_ENV := BROKER_LISTEN=127.0.0.1:18060 BROKER_ADMIN_LISTEN=127.0.0.1:18061 BROKER_METRICS_LISTEN=127.0.0.1:19160 BROKER_LOG_FORMAT=text
 
 .PHONY: help
@@ -24,8 +26,8 @@ fmt-check:
 clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
-test: ## Rust tests: no database, no network
-	cargo test --workspace
+test: ## Rust tests: no database, no network (TEST_ARGS=--no-fail-fast runs all when one fails)
+	cargo test --workspace $(TEST_ARGS)
 
 openapi: ## Write docs/openapi.json, the console's and the TypeScript client's types from the code
 	UPDATE_OPENAPI=1 cargo test -p pacod-broker openapi
@@ -43,8 +45,8 @@ authz: ## Generate the console's authz.generated.ts from authz/broker.yaml
 authz-check:
 	cd ui && npm run authz:gen >/dev/null && git diff --exit-code -- src/lib/authz.generated.ts
 
-ui-check: ## Console: types, unit tests, build
-	cd ui && npm run check && npm test && npm run build
+ui-check: ## Console: format, types, unit tests, build
+	cd ui && npm run lint && npm run check && npm test && npm run build
 
 deny: ## Licences, sources and advisories (cargo install cargo-deny --locked)
 	cargo deny --locked check
@@ -73,7 +75,7 @@ suite-one: ## The scenarios or load runs whose name contains S (make suite-one S
 # --- Clients (docs/clients.md) ---------------------------------------------------------------
 .PHONY: clients clients-test
 clients: ## Install the Python client in clients/python/.venv and build the TypeScript one
-	cd clients/python && uv venv -q .venv && uv pip install -q --python .venv/bin/python -e . pytest pytest-asyncio
+	cd clients/python && uv sync -q --locked
 	cd clients/typescript && npm ci --no-audit --no-fund && npm run build
 
 clients-test: ## The three clients against a real broker (the Rust one runs in `make test`)
@@ -82,7 +84,7 @@ clients-test: ## The three clients against a real broker (the Rust one runs in `
 	cd clients/typescript && npm run check && npm test
 
 # --- Running ------------------------------------------------------------------------------
-.PHONY: run run-catalog console network images up dev-up down logs smoke
+.PHONY: run run-catalog console network images images-check up dev-up down logs smoke
 run: ## The broker from the working tree: open mode, admin API on 127.0.0.1:18061
 	$(DEV_ENV) cargo run -p pacod-broker -- serve
 
@@ -101,6 +103,13 @@ images: ## Build both images
 	docker build -f deploy/docker/rust.Dockerfile --target broker --build-arg VERSION=$(VERSION) -t pacod-broker:$(VERSION) .
 	docker build -f deploy/docker/ui.Dockerfile --target ui --build-arg VERSION=$(VERSION) -t pacod-broker-console:$(VERSION) .
 
+images-check: ## After `make images` or `make dev-up`: neither image runs as root
+	@for image in pacod-broker pacod-broker-console; do \
+		user="$$(docker image inspect --format '{{.Config.User}}' "$$image:$(VERSION)")" || exit 1; \
+		case "$$user" in ""|0|0:*|root|root:*) echo "$$image:$(VERSION) runs as root" >&2; exit 1;; esac; \
+		echo "$$image:$(VERSION) runs as $$user"; \
+	done
+
 up: network ## The broker and the console with their own edge and monitoring
 	$(COMPOSE) -f deploy/docker-compose.standalone.yml up -d --wait
 
@@ -113,7 +122,7 @@ down: ## Stop whatever of the above runs
 logs:
 	$(COMPOSE) logs -f pacod-broker
 
-smoke: ## End to end against a running broker (BROKER and ADMIN default to the dev ports)
+smoke: ## End to end against a running broker (BROKER and ADMIN default to the dev ports; CONSOLE=<url> adds the console)
 	scripts/smoke.sh
 
 # --- pacod-id -----------------------------------------------------------------------------
@@ -123,7 +132,13 @@ vendor-pacod-id: ## Copy pacod-id's crates and npm packages from ../pacod-id
 
 # --- Deployment files ---------------------------------------------------------------------
 .PHONY: deploy-check
-deploy-check: ## Compose files, the edge, the alert rules and the dashboard are valid
+deploy-check: ## Rust versions, workflows, shell scripts, compose files, the edge, the alert rules and the dashboard
+	@toolchain="$$(sed -n 's/^channel = "\(.*\)"$$/\1/p' rust-toolchain.toml)" && \
+		image="$$(sed -n 's/^ARG RUST_VERSION=//p' deploy/docker/rust.Dockerfile)" && \
+		if [ -z "$$toolchain" ] || [ "$$toolchain" != "$$image" ]; then \
+			echo "rust-toolchain.toml has '$$toolchain', rust.Dockerfile has '$$image'" >&2; exit 1; fi
+	docker run --rm -v "$$PWD:/repo:ro" -w /repo $(ACTIONLINT_IMAGE) -color
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt $(SHELLCHECK_IMAGE) -x scripts/*.sh examples/*.sh
 	$(COMPOSE) config -q
 	$(COMPOSE) -f deploy/docker-compose.dev.yml config -q
 	$(COMPOSE) -f deploy/docker-compose.standalone.yml config -q

@@ -20,7 +20,8 @@ A discovery broker for AI and compute resources, with prices and availability ov
 ## Commands
 
 ```sh
-make verify        # fmt, clippy -D warnings, tests, OpenAPI and authz drift, console check/test/build
+make verify        # fmt, clippy -D warnings, tests, OpenAPI and authz drift, console lint/check/test/build, clients
+make deploy-check  # Rust versions, workflows, shell scripts, compose files, the edge, alert rules (needs Docker)
 make run-catalog   # the broker with the example catalogue on 127.0.0.1:18060/18061
 make console       # the console docked to it
 make smoke         # end to end against a running broker
@@ -40,6 +41,7 @@ make suite-load    # the load runs (SCALE=0.2 for a quick check)
 - **API changes** need `make openapi` (docs/openapi.json, the console's and the TypeScript client's types), and the three clients changed alike; `make clients-test` runs them against a real broker. **Role changes** in `authz/broker.yaml` need `make authz`.
 - **Networks and names** follow pacod-stack/docs/NETWORK.md: `pacod-broker` (shared name), `broker-*` for its other services; the admin listener binds the alias `pacod-broker-admin` on `pacod-admin-net`.
 - **A new feature gets a scenario** in `tests/scenarios` (docs/testing.md), or a step in one that fits; a fix for a behaviour the suite missed gets one too.
+- **CI calls the Makefile's targets** (docs/testing.md, section 6): a new check goes into a target, not into a workflow. Actions are pinned to a commit.
 - **Never log** tokens, tickets, request bodies or descriptions.
 - **Code style.** `rustfmt.toml` (120 columns). Comments say why, in full sentences. `cargo fmt` only on this workspace's crates (`make fmt`), never on `vendor/`.
 - **Documentation** is British English, short declarative sentences, tables, numbered sections. Keep docs/concept.md, docs/api.md and docs/runbook.md true to the code.

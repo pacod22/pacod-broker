@@ -196,3 +196,31 @@ People get signed access tokens (`at+jwt`, audience `pacod-broker`); service acc
 4. **Use `within`** wherever the answer follows a change: an announcement, a crash, a score.
 5. **Check a refusal by its status** (`status: 422`), and check that the broker stays healthy afterwards.
 6. **Run it alone** (`make suite-one S=<name>`), then with the rest.
+
+## 6. Continuous integration
+
+GitHub Actions runs the Makefile's targets, so a red job can be repeated on a developer's machine with the command in the table. It runs on every push to `main` or to a branch named `ci/<anything>`, on every pull request, and by hand. It publishes nothing and holds no secret.
+
+**`.github/workflows/ci.yml`: what a change must pass.**
+
+| Job | Runs |
+|---|---|
+| Rust (format, lints, licences) | `make fmt-check`, `make clippy`, and `cargo deny` without the advisories |
+| Rust (tests, every scenario) | `make test`. The scenarios' report is on the run's page. |
+| Console | `make ui-check`, `make authz-check` |
+| Clients and OpenAPI | `make clients`, `make clients-test`, `make openapi-check`. Python is the oldest version that the client admits. |
+| Deployment files, workflows, scripts | `make deploy-check` |
+| Images | `make dev-up`, `make images-check`, then `make smoke` with the console |
+
+**`.github/workflows/audit.yml`: published advisories** for the Rust crates, the console's packages that reach the image, and the TypeScript client's dependencies. It runs weekly, when a lock file or `deny.toml` changes, and by hand. Red means that a dependency needs an update, not that the last change broke something.
+
+**Versions.** Each is written once, or a check compares the copies:
+
+| What | Where |
+|---|---|
+| Rust | `rust-toolchain.toml`. `make deploy-check` compares it with `deploy/docker/rust.Dockerfile`. |
+| Node | `deploy/docker/ui.Dockerfile`; the workflow reads it from there |
+| Dependencies | `Cargo.lock`, both `package-lock.json`, `clients/python/uv.lock` |
+| Actions | Pinned to a commit; the comment names the release |
+
+**Not covered.** The load runs (`make suite-load`) measure, and a shared runner is not a quiet machine. Run them by hand before a release. A real pacod-id does not run either: the mock stands in for it (section 4).

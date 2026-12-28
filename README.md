@@ -7,6 +7,7 @@
 Models, MCP servers, agents, tools and GPU capacity, each with its interfaces, prices over time,<br>
 availability over time and the hardware it runs on: one small binary, no database, nothing to administer.
 
+[![CI](https://github.com/pacod22/pacod-broker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pacod22/pacod-broker/actions/workflows/ci.yml)
 ![Rust](https://img.shields.io/badge/Rust-000?style=flat-square&logo=rust)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)
 ![Self-hosted](https://img.shields.io/badge/deploy-self--hosted-2ea44f?style=flat-square)
@@ -64,7 +65,7 @@ With Docker, `make dev-up` builds and starts the broker and the console from the
 | [docs/concept.md](docs/concept.md) | The design: architecture, data model, discovery, access, what is deferred and why |
 | [docs/reputation.md](docs/reputation.md) | The reputation model: criteria, computation, evidence, uses |
 | [docs/clients.md](docs/clients.md) | The Rust, Python and TypeScript clients and their command lines |
-| [docs/testing.md](docs/testing.md) | The scenario and load suite: configurations of providers and consumers against the real broker |
+| [docs/testing.md](docs/testing.md) | The scenario and load suite: configurations of providers and consumers against the real broker; what CI runs |
 | [docs/api.md](docs/api.md) | The public API, the admin API and MCP, with examples; [docs/openapi.json](docs/openapi.json) is generated from the code |
 | [docs/runbook.md](docs/runbook.md) | Configuration, deployment, monitoring, alerts, backups |
 | [docs/pacod-gw.md](docs/pacod-gw.md) | Concept: using the broker within pacod-gw, with roles, scenarios and phases |
