@@ -214,6 +214,22 @@ GitHub Actions runs the Makefile's targets, so a red job can be repeated on a de
 
 **`.github/workflows/audit.yml`: published advisories** for the Rust crates, the console's packages that reach the image, and the TypeScript client's dependencies. It runs weekly, when a lock file or `deny.toml` changes, and by hand. Red means that a dependency needs an update, not that the last change broke something.
 
+**Merging into `main`.** A ruleset on GitHub ("main: CI must pass") accepts a commit on `main` only when all six jobs of `ci.yml` have passed on it. Nobody is exempt. A merge made locally is a new commit that CI has not seen, so pushing it straight to `main` is refused. Two ways work:
+
+| Way | How |
+|---|---|
+| Pull request | Open it from the branch, and merge it on GitHub when the six jobs are green |
+| Terminal | Merge locally, push the merge commit to a `ci/` branch, wait for the six jobs, then push `main` |
+
+```sh
+git push origin main:ci/merge   # CI runs on the merge commit
+git push origin main            # accepted once the six jobs are green
+```
+
+- **Renaming a job blocks `main`.** The ruleset names the jobs exactly as `ci.yml` does, and waits for a name that no longer reports. Change the ruleset together with the job's `name`. A new job is required only once it is added there.
+- **The audit is not required.** It does not run on every change, so a merge would wait for it forever.
+- **A branch may be behind `main`.** Its checks still count when `main` has moved since. CI runs again on `main` after the merge.
+
 **Versions.** Each is written once, or a check compares the copies:
 
 | What | Where |
