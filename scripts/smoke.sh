@@ -3,12 +3,14 @@
 # a price that changes at night; a consumer finds it, the provider heartbeats, the consumer
 # reports usage and a rating with its ticket (and someone else cannot), MCP answers, the admin
 # API sees the lease, and without heartbeats the lease runs out. Exits non-zero at the first
-# step that does not do what it should.
+# step that does not do what it should. With CONSOLE, the console must show the provider too.
 #
 #   BROKER=http://127.0.0.1:18060 ADMIN=http://127.0.0.1:18061 scripts/smoke.sh
+#   CONSOLE=http://127.0.0.1:13100 scripts/smoke.sh        # after `make dev-up`
 set -euo pipefail
 BROKER="${BROKER:-http://127.0.0.1:18060}"
 ADMIN="${ADMIN:-http://127.0.0.1:18061}"
+CONSOLE="${CONSOLE:-}"
 J=(-H 'content-type: application/json')
 ME=(-H 'X-Broker-Client: smoke-client')
 
@@ -83,6 +85,15 @@ if curl -fsS "$ADMIN/api/v1/status" >/dev/null 2>&1; then
   step "the admin API sees the lease"
   N=$(curl -fsS "$ADMIN/api/v1/leases" | py "len([l for l in d if l['id'] == '$LEASE'])")
   [ "$N" = 1 ] || fail "lease not listed"
+  ok
+fi
+
+if [ -n "$CONSOLE" ]; then
+  # The page is rendered on the server from the admin API's answer, so the provider's name in it
+  # proves the whole way: the console runs, and it reaches the broker's admin listener.
+  step "the console shows the provider"
+  P=$(curl -fsS --retry 10 --retry-delay 1 --retry-all-errors "$CONSOLE/providers") || fail "no answer at $CONSOLE"
+  [[ "$P" == *smoke-gpu* ]] || fail "the provider is not on $CONSOLE/providers"
   ok
 fi
 
