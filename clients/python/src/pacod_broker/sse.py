@@ -29,8 +29,7 @@ class Parser:
             elif line.startswith("event:"):
                 self._event = line[6:].lstrip()
             elif line.startswith("data:"):
-                v = line[5:]
-                self._data.append(v[1:] if v.startswith(" ") else v)
+                self._data.append(line[5:].removeprefix(" "))
         return out
 
 

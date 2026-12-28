@@ -154,4 +154,4 @@ Each client is tested against a real broker on a local port. The test covers:
 | Client | Command |
 |---|---|
 | Rust | `cargo test -p pacod-broker --test client` |
-| Python, TypeScript | `make clients-test` |
+| Python, TypeScript | `make clients-test`, which starts with their format and lints (`make clients-lint`) |

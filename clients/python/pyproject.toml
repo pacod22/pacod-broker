@@ -11,7 +11,7 @@ dependencies = ["httpx>=0.27", "pyyaml>=6"]
 pacod-broker = "pacod_broker.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.17"]
 
 [build-system]
 requires = ["hatchling>=1.25"]

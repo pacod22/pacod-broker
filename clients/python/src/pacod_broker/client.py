@@ -6,13 +6,19 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import asdict, dataclass, field
-from typing import Any, AsyncIterator, Iterator, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import quote
 
 import httpx
 
 from .sse import Parser, to_event
+
+if TYPE_CHECKING:
+    # typing.Self needs Python 3.11, and this package admits 3.10. Type checkers bring
+    # typing_extensions themselves, so it is no dependency.
+    from typing_extensions import Self
 
 __all__ = [
     "AsyncBrokerClient",
@@ -146,7 +152,7 @@ class BrokerClient:
     def close(self) -> None:
         self._http.close()
 
-    def __enter__(self) -> "BrokerClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -277,7 +283,7 @@ class AsyncBrokerClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> "AsyncBrokerClient":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *exc: object) -> None:

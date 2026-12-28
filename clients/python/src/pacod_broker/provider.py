@@ -16,13 +16,19 @@ from __future__ import annotations
 import asyncio
 import copy
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import yaml
 
 from .client import AsyncBrokerClient, BrokerClient, BrokerError, PendingApproval
+
+if TYPE_CHECKING:
+    # typing.Self needs Python 3.11, and this package admits 3.10. Type checkers bring
+    # typing_extensions themselves, so it is no dependency.
+    from typing_extensions import Self
 
 __all__ = ["AsyncProvider", "Provider", "load_announcement"]
 
@@ -170,7 +176,7 @@ class Provider(_LiveMixin):
         if self._thread:
             self._thread.join(timeout=10)
 
-    def __enter__(self) -> "Provider":
+    def __enter__(self) -> Self:
         self.start()
         return self
 
@@ -260,7 +266,7 @@ class AsyncProvider(_LiveMixin):
             except asyncio.CancelledError:
                 pass
 
-    async def __aenter__(self) -> "AsyncProvider":
+    async def __aenter__(self) -> Self:
         await self.start()
         return self
 
