@@ -183,8 +183,17 @@ export class BrokerClient {
 	}
 
 	/** Prices in force in pacod-gw's price feed format (`provider`, `kind`, `currency`, `key`). */
-	priceFeed(params: { provider?: string; kind?: string; currency?: string; key?: 'name' | 'key' | 'id' } = {}): Promise<PriceFeed> {
-		const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined) as [string, string][]);
+	priceFeed(
+		params: {
+			provider?: string;
+			kind?: string;
+			currency?: string;
+			key?: 'name' | 'key' | 'id';
+		} = {}
+	): Promise<PriceFeed> {
+		const qs = new URLSearchParams(
+			Object.entries(params).filter(([, v]) => v !== undefined) as [string, string][]
+		);
 		return this.call('GET', `/v1/feeds/prices?${qs}`);
 	}
 

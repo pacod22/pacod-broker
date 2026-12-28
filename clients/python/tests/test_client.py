@@ -15,7 +15,10 @@ def test_sse_parser_handles_split_chunks():
     p = Parser()
     assert p.push(b"event: hello\nda") == []
     out = p.push(b'ta: {"generation": 3}\n\n: keep-alive\n\nevent: removed\ndata: {"resource_id": "r"}\n\n')
-    assert [to_event(*e) for e in out] == [{"generation": 3, "type": "hello"}, {"resource_id": "r", "type": "removed"}]
+    assert [to_event(*e) for e in out] == [
+        {"generation": 3, "type": "hello"},
+        {"resource_id": "r", "type": "removed"},
+    ]
     assert to_event("future-kind", "{}") is None
 
 
@@ -35,7 +38,9 @@ def test_provider_and_consumer(broker_url):
 
     threading.Thread(target=follow, daemon=True).start()
 
-    provider = Provider(BrokerClient(broker_url), copy.deepcopy(ANNOUNCEMENT), lambda k, v: events.append((k, v)))
+    provider = Provider(
+        BrokerClient(broker_url), copy.deepcopy(ANNOUNCEMENT), lambda k, v: events.append((k, v))
+    )
     first = provider.start()
     rid = first["resources"]["qwen"]
     provider.set_in_use(2)
@@ -77,7 +82,11 @@ def test_provider_and_consumer(broker_url):
     changed["resources"].append(second)
     lease = provider.announced["lease_id"]
     updated = provider.update(changed)
-    assert updated["lease_id"] == lease and updated["resources"]["qwen"] == rid and "qwen-b" in updated["resources"]
+    assert (
+        updated["lease_id"] == lease
+        and updated["resources"]["qwen"] == rid
+        and "qwen-b" in updated["resources"]
+    )
 
     stop_watch.set()
     provider.stop()
@@ -100,7 +109,9 @@ async def test_async_provider_and_consumer(broker_url):
                     break
                 await asyncio.sleep(0.05)
             assert r["hits"][0]["id"] == rid
-            assert (await consumer.report_usage(UsageReport(r["hits"][0]["ticket"], "timeout")))["accepted"] == 1
+            assert (await consumer.report_usage(UsageReport(r["hits"][0]["ticket"], "timeout")))[
+                "accepted"
+            ] == 1
         for _ in range(100):
             if (await consumer.discover(q="qwen", provider=provider.announced["provider_id"]))["total"] == 0:
                 break
@@ -132,7 +143,9 @@ def test_cli(broker_url, capsys, tmp_path):
     assert main(["--url", broker_url, "announce", str(f), "--once"]) == 0
     lease = json.loads(capsys.readouterr().out)["lease_id"]
     eventually(lambda: BrokerClient(broker_url).discover(q="qwen")["total"] >= 1, "discovery")
-    assert main(["--url", broker_url, "--client", "cli", "discover", "-q", "qwen", "--capability", "tools"]) == 0
+    assert (
+        main(["--url", broker_url, "--client", "cli", "discover", "-q", "qwen", "--capability", "tools"]) == 0
+    )
     assert "qwen-test" in capsys.readouterr().out
     assert main(["--url", broker_url, "--json", "discover", "--sort", "reputation"]) == 1
     BrokerClient(broker_url).deregister(lease, "python-cli-test")
