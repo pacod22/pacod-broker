@@ -5,7 +5,7 @@
 | How | Command | Notes |
 |---|---|---|
 | The binary | `pacod-broker` | Open mode on `:8060`, nothing kept. `pacod-broker check` validates the settings and the catalogue file without starting. |
-| One container | `docker run -p 8060:8060 -v broker-state:/var/lib/pacod-broker -e BROKER_STATE_DIR=/var/lib/pacod-broker pacod-broker:0.1.0` | The image is static and distroless, and runs as user 65532. |
+| One container | `docker run -p 8060:8060 -v broker-state:/var/lib/pacod-broker -e BROKER_STATE_DIR=/var/lib/pacod-broker pacod-broker:0.6.0` | The image is static and distroless, and runs as user 65532. |
 | The broker's own stack | `make up` | The broker, the console, Caddy, Prometheus and Grafana ([deploy/docker-compose.standalone.yml](../deploy/docker-compose.standalone.yml)). |
 | The full pacod stack | pacod-stack | See [integration.md](integration.md). |
 

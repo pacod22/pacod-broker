@@ -1261,7 +1261,7 @@ checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
 name = "pacod-broker"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -1301,7 +1301,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-client"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1320,7 +1320,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-index"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "criterion",
  "jiff",
@@ -1333,7 +1333,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-logging"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "jiff",
  "serde_json",
@@ -1344,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-model"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "hex",
  "jiff",
@@ -1359,7 +1359,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-reputation"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "arc-swap",
  "jiff",
@@ -1372,7 +1372,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-broker-suite"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1397,7 +1397,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-authz"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "serde-saphyr",
@@ -1406,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-client"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "arc-swap",
  "base64 0.22.1",
@@ -1423,7 +1423,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-jose"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "ring",

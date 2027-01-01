@@ -44,7 +44,7 @@ x-locked-down: &locked-down
 services:
   pacod-broker:
     <<: *locked-down
-    image: ${BROKER_REGISTRY:-}pacod-broker:${BROKER_VERSION:-0.1.0}
+    image: ${BROKER_REGISTRY:-}pacod-broker:${BROKER_VERSION:-0.6.0}
     # Built from this checkout when the image is missing, so a stack that includes only this file
     # (pacod-stack) starts without `make images` or a registry.
     build:
@@ -52,7 +52,7 @@ services:
       dockerfile: deploy/docker/rust.Dockerfile
       target: broker
       args:
-        VERSION: ${BROKER_VERSION:-0.1.0}
+        VERSION: ${BROKER_VERSION:-0.6.0}
     container_name: pacod-broker
     command: ["serve"]
     env_file:
@@ -81,13 +81,13 @@ services:
 
   broker-console:
     <<: *locked-down
-    image: ${BROKER_REGISTRY:-}pacod-broker-console:${BROKER_VERSION:-0.1.0}
+    image: ${BROKER_REGISTRY:-}pacod-broker-console:${BROKER_VERSION:-0.6.0}
     build:
       context: ..
       dockerfile: deploy/docker/ui.Dockerfile
       target: ui
       args:
-        VERSION: ${BROKER_VERSION:-0.1.0}
+        VERSION: ${BROKER_VERSION:-0.6.0}
     container_name: broker-console
     environment:
       SERVICE_NAME: broker-console

@@ -34,7 +34,7 @@ ClientReportKind = Literal[
     "abuse", "policy_violation", "non_payment", "no_show", "late_cancel", "good_standing"
 ]
 
-_VERSION = "0.1.0"
+_VERSION = "0.6.0"
 
 
 class BrokerError(Exception):
