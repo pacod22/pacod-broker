@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "37 4 * * 1"
   push:
-    branches: [main, "ci/**"]
+    branches: [main, development, "ci/**"]
     paths: &paths
       - Cargo.lock
       - deny.toml

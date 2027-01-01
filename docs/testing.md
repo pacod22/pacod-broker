@@ -199,7 +199,7 @@ People get signed access tokens (`at+jwt`, audience `pacod-broker`); service acc
 
 ## 6. Continuous integration
 
-GitHub Actions runs the Makefile's targets, so a red job can be repeated on a developer's machine with the command in the table. It runs on every push to `main` or to a branch named `ci/<anything>`, on every pull request, and by hand. It publishes nothing and holds no secret.
+GitHub Actions runs the Makefile's targets, so a red job can be repeated on a developer's machine with the command in the table. It runs on every push to `main`, to `development` or to a branch named `ci/<anything>`, on every pull request, and by hand. It publishes nothing and holds no secret.
 
 **`.github/workflows/ci.yml`: what a change must pass.**
 
