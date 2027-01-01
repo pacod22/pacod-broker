@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "pacod-broker",
-    "version": "0.1.0",
+    "version": "0.6.0",
     "description": "Discovery of AI and compute resources, with prices and availability over time and reputation for providers and clients. The public API is on BROKER_LISTEN, the admin API (/api/v1) on BROKER_ADMIN_LISTEN.",
     "license": {
       "name": "Apache-2.0",

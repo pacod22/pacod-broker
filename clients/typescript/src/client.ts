@@ -116,7 +116,7 @@ export class BrokerClient {
 	}
 
 	private headers(json: boolean): Record<string, string> {
-		const h: Record<string, string> = { 'user-agent': 'pacod-broker-client-ts/0.1.0' };
+		const h: Record<string, string> = { 'user-agent': 'pacod-broker-client-ts/0.6.0' };
 		if (json) h['content-type'] = 'application/json';
 		if (this.token) h.authorization = `Bearer ${this.token}`;
 		else if (this.clientName) h['x-broker-client'] = this.clientName;
