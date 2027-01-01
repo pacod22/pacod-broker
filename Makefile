@@ -4,8 +4,8 @@ SHELL := /bin/bash
 CRATES := -p pacod-broker -p pacod-broker-client -p pacod-broker-index -p pacod-broker-logging -p pacod-broker-model -p pacod-broker-reputation -p pacod-broker-suite
 COMPOSE := docker compose -f deploy/docker-compose.yml
 VERSION ?= 0.1.0
-ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
-SHELLCHECK_IMAGE := koalaman/shellcheck:v0.11.0
+ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+SHELLCHECK_IMAGE := koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
 DEV_ENV := BROKER_LISTEN=127.0.0.1:18060 BROKER_ADMIN_LISTEN=127.0.0.1:18061 BROKER_METRICS_LISTEN=127.0.0.1:19160 BROKER_LOG_FORMAT=text
 
 .PHONY: help
@@ -140,7 +140,7 @@ vendor-pacod-id: ## Copy pacod-id's crates and npm packages from ../pacod-id
 .PHONY: deploy-check
 deploy-check: ## Rust versions, workflows, shell scripts, compose files, the edge, the alert rules and the dashboard
 	@toolchain="$$(sed -n 's/^channel = "\(.*\)"$$/\1/p' rust-toolchain.toml)" && \
-		image="$$(sed -n 's/^ARG RUST_VERSION=//p' deploy/docker/rust.Dockerfile)" && \
+		image="$$(sed -n 's/^ARG RUST_IMAGE=.*-rust-\([0-9.]*\)-.*/\1/p' deploy/docker/rust.Dockerfile)" && \
 		if [ -z "$$toolchain" ] || [ "$$toolchain" != "$$image" ]; then \
 			echo "rust-toolchain.toml has '$$toolchain', rust.Dockerfile has '$$image'" >&2; exit 1; fi
 	docker run --rm -v "$$PWD:/repo:ro" -w /repo $(ACTIONLINT_IMAGE) -color
@@ -148,6 +148,6 @@ deploy-check: ## Rust versions, workflows, shell scripts, compose files, the edg
 	$(COMPOSE) config -q
 	$(COMPOSE) -f deploy/docker-compose.dev.yml config -q
 	$(COMPOSE) -f deploy/docker-compose.standalone.yml config -q
-	docker run --rm -v "$$PWD/deploy/prometheus/rules:/rules:ro" --entrypoint promtool prom/prometheus:v3.15.0 check rules /rules/broker.rules.yml
-	docker run --rm -v "$$PWD/deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$$PWD/platform/caddy:/etc/caddy/sites:ro" caddy:2.11.6-alpine caddy validate --config /etc/caddy/Caddyfile
+	docker run --rm -v "$$PWD/deploy/prometheus/rules:/rules:ro" --entrypoint promtool prom/prometheus:v3.15.0@sha256:efd719c99d83b060d9daefdcf00360461adf279f45ef5391f8d111892118753e check rules /rules/broker.rules.yml
+	docker run --rm -v "$$PWD/deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$$PWD/platform/caddy:/etc/caddy/sites:ro" caddy:2.11.6-alpine@sha256:d44355d3c2149dc580ce2cac735955d1c08d3d00882c30489c241aa51a5c10d9 caddy validate --config /etc/caddy/Caddyfile
 	python3 -c 'import json; json.load(open("deploy/grafana/dashboards/broker-overview.json"))'
