@@ -7,6 +7,7 @@
 Models, MCP servers, agents, tools and GPU capacity, each with its interfaces, prices over time,<br>
 availability over time and the hardware it runs on: one small binary, no database, nothing to administer.
 
+[![Release](https://img.shields.io/github/v/release/pacod22/pacod-broker?label=release&style=flat-square)](https://github.com/pacod22/pacod-broker/releases/latest)
 [![CI](https://github.com/pacod22/pacod-broker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pacod22/pacod-broker/actions/workflows/ci.yml)
 ![Rust](https://img.shields.io/badge/Rust-000?style=flat-square&logo=rust)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)
@@ -15,6 +16,10 @@ availability over time and the hardware it runs on: one small binary, no databas
 </div>
 
 ---
+
+**Status:** the badge shows the current official release. The eight pacod products and pacod-stack are
+released together, under one version number. They are before version 1.0: settings and interfaces may still
+change between releases. New work goes on the branch `development` ([how releases work](https://github.com/pacod22/pacod-stack#releases)).
 
 pacod-broker is the capability broker of the original *AI Broker & Gateway* concept (pacod-gw's feature catalogue, section 12), built as a product of its own in the [pacod](https://github.com/pacod22) family. It sits beside [pacod-gw](https://github.com/pacod22/pacod-gw), signs people and services in through [pacod-id](https://github.com/pacod22/pacod-id), and reports to the same Prometheus and Grafana.
 
